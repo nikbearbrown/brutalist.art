@@ -25,6 +25,7 @@ agents.
 | `ai-explainer` | Claude-branded explainer reel — the tight cut |
 | `cli-explainer` | Prompt → real code → moving output (the build reel) |
 | [`godot-waikthrough`](skills/make/godot-waikthrough/SKILL.md) | Play a Godot game, cover its implemented features with Liam riffs, render in 4K; optional `walker` Claude/GDD bookends |
+| [`frictional`](skills/make/frictional/SKILL.md) | Run-evidence-gated walkthroughs of Frictional reports: actual code and behavior, with passed and failed checks shown honestly. Use `./art frictional --eligible REVIEW` or `--batch COLLECTION` first. |
 | [`godot-gamedev`](skills/make/godot-gamedev/SKILL.md) | Detailed game-development film: actual code, scenes, resources, assets and art in source-backed Godot teaching views; optional `walker` bookends |
 | [`godot-gdd`](skills/make/godot-gdd/SKILL.md) | Explain a complete GDD using existing game evidence; separate proposals, implementation, tests and human decisions; optional `walker` bookends |
 | [`godot-trailer`](skills/make/godot-trailer/SKILL.md) | Cut a 60–90 s trailer from a Godot repo: real gameplay only, one idea escalated, edited to music, ending on one call to action; selects the hook instead of covering every feature |

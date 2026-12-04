@@ -3,6 +3,7 @@
 #
 #   ./art --list                 list the skills
 #   ./art <skill> --help         show a skill's SKILL.md
+#   ./art frictional --eligible REVIEW   check for a runnable audit before filming
 #   ./art scenes "<beat need>"   LIBRARY-FIRST scene search — run BEFORE authoring a beat
 #   ./art scenes --check <Name>  is that composition renderable? (the anti-slate check)
 #   ./art scene-index            regenerate scenes.json + SCENE-DOC-TODO.md after adding one
@@ -106,6 +107,14 @@ if [ "$cmd" = "medhavy-walkthrough" ] && [ "${1:-}" = "--check" ]; then
   exec python3 "$SKILLS/make/medhavy-walkthrough/scripts/verify_walkthrough.py" "$@"
 fi
 
+if [ "$cmd" = "frictional" ]; then
+  case "${1:-}" in
+    --eligible) shift; exec python3 "$SKILLS/make/frictional/scripts/eligibility.py" eligible "$@" ;;
+    --batch) shift; exec python3 "$SKILLS/make/frictional/scripts/eligibility.py" batch "$@" ;;
+    --check) shift; exec python3 "$SKILLS/make/frictional/scripts/verify_frictional.py" "$@" ;;
+  esac
+fi
+
 case "$cmd" in
   ""|-h|--help|help)
     sed -n '2,18p' "$ART_HOME/art" | sed 's/^# \{0,1\}//'
@@ -123,6 +132,7 @@ case "$cmd" in
     printf '%-22s %s\n' "blender-walkthrough" "builder — narrated tour of existing model renders, gallery details and source-backed stats; no model file required"
     printf '%-22s %s\n' "blender-build" "builder — teach a similar model from images, with Blender concepts and coding-agent prompts; explicit record mode preserves build history"
     printf '%-22s %s\n' "medhavy-walkthrough" "builder — real Medhavy Hub browser capture + Liam riffs; optional textbook bookends"
+    printf '%-22s %s\n' "frictional" "builder — runnable Frictional audits, actual captures and Liam riffs"
     printf '%-22s %s\n' "riff"           "utility — render/inspect, then critique what visibly happens"
     printf '%-22s %s\n' "deep-explainer" "builder — 5-10 min documentary episode (vox pantry beats)"
     printf '%-22s %s\n' "tldr"           "builder — the point first, then earned: TL;DR → THE QUESTION → TERMS → 3Blue1Brown LEARN sections (pure Manim) → your-turn close"
