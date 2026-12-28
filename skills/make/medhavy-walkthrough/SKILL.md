@@ -108,7 +108,7 @@ python3 skills/make/medhavy-walkthrough/scripts/prepare_media.py REEL       # fr
 python3 runtime/scripts/remotion_scenes.py REEL
 ./art medhavy-walkthrough --check REEL
 python3 runtime/scripts/compile.py REEL --review --fps 30 --height 2160     # NOT `art run` (24 fps grid)
-python3 runtime/qc/final_frame_check.py REEL --mp4 REEL/<slug>-slate.mp4
+python3 runtime/qc/final_frame_check.py REEL --mp4 REEL/<slug>-slate.mp4 --review
 ./art final REEL --height 2160 --fps 30 --out REEL/exports/landscape
 ```
 
