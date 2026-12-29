@@ -249,7 +249,7 @@ if [ "$ART_QC" = "1" ] && [ -f "$QC/final_frame_check.py" ]; then
   rc=0
   LENIENT=""; [ "$ART_STRICT" = "1" ] || LENIENT="--lenient"
   SLUG=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("metadata",{}).get("slug",sys.argv[2]))' "$REEL_DIR/beat_sheet.json" "$(basename "$REEL_DIR")")
-  python3 "$QC/final_frame_check.py" "$REEL_DIR" --mp4 "$REEL_DIR/$SLUG-slate.mp4" $LENIENT || rc=$?
+  python3 "$QC/final_frame_check.py" "$REEL_DIR" --mp4 "$REEL_DIR/$SLUG-slate.mp4" --review $LENIENT || rc=$?
   if [ "$rc" -ge 2 ]; then
     echo "[run] GATE V FAILED: visual defects in the compiled cut —"
     echo "[run] see $REEL_DIR/_qc/REPORT.md and _qc/contact_sheet.png."

@@ -24,7 +24,7 @@ Writes <reel>/_qc/REPORT.md and a contact sheet <reel>/_qc/contact_sheet.png
 that the build agent Reads as the human-eye backstop.
 
 Usage:
-  final_frame_check.py <reel_dir> [--mp4 path] [--fill-min 0.55] [--lenient] [--quiet]
+  final_frame_check.py <reel_dir> [--mp4 path] [--review] [--fill-min 0.55] [--lenient] [--quiet]
   final_frame_check.py --frames-dir <dir>   # test mode: analyze PNGs directly
 """
 import argparse, glob, json, os, subprocess, sys, tempfile
@@ -75,13 +75,28 @@ def _background(arr):
     return np.array([(k // 1024) * 16 + 8, ((k // 32) % 32) * 16 + 8, (k % 32) * 16 + 8], float)
 
 
-def _ink_mask(arr, bg):
+def _timecode_box(w, h):
+    """Pixel box (x0, y0, x1, y1) around the top-right timecode in review cuts.
+
+    Mirrors the drawtext call in scripts/compile.py: font size 4% of the height,
+    16px from the corner, 8px box border. "00:00:00.000" measures up to 6.6 font
+    sizes wide in the bundled fonts; 7.5 leaves slack. Sized from h, so it
+    holds for 9:16 too.
+    """
+    font = int(h * 0.04)
+    return max(0, w - int(7.5 * font) - 32), 0, w, font + 32
+
+
+def _ink_mask(arr, bg, review=False):
     d = np.abs(arr.astype(float) - bg).max(axis=2)
     m = d > INK_DELTA
     # blank the QC burn-in strip so it isn't read as edge-bleed content
     h, w = m.shape
     x0, y0, x1, y1 = BURN_IN_EXCLUDE
     m[int(y0 * h):int(y1 * h), int(x0 * w):int(x1 * w)] = False
+    if review:  # finals carry no timecode, so their corner stays checked
+        x0, y0, x1, y1 = _timecode_box(w, h)
+        m[y0:y1, x0:x1] = False
     return m
 
 
@@ -126,13 +141,13 @@ def contrast_regions(arr, regions):
     return defects
 
 
-def analyze_frame(path, regions=None):
+def analyze_frame(path, regions=None, review=False):
     im = Image.open(path).convert("RGB")
     arr = np.asarray(im)
     h, w, _ = arr.shape
     safe = _safe_for(w, h)
     bg = _background(arr)
-    ink = _ink_mask(arr, bg)
+    ink = _ink_mask(arr, bg, review)
     defects = []
     ink_frac = ink.sum() / float(h * w)
     if ink_frac < 0.003:
@@ -283,6 +298,8 @@ def main():
     ap.add_argument("--mp4")
     ap.add_argument('--sheet', help='resolved timeline sheet; defaults to reel/beat_sheet.json')
     ap.add_argument("--frames-dir", help="test mode: analyze these PNGs directly")
+    ap.add_argument("--review", action="store_true",
+                    help="review cut: ignore the burned-in top-right timecode")
     ap.add_argument("--fill-min", type=float, default=FILL_MIN)
     ap.add_argument("--lenient", action="store_true", help="downgrade MAJOR to warning")
     ap.add_argument("--quiet", action="store_true")
@@ -347,7 +364,7 @@ def inspect(a, tmp):
             with Image.open(f) as im:
                 im.load()
             continue
-        d, _ = analyze_frame(f, regional.get(bid))
+        d, _ = analyze_frame(f, regional.get(bid), a.review)
         if d and exempt:
             # frames are named "<beat_id>_<pct>.png"
             bid = os.path.basename(f).rsplit("_", 1)[0]
